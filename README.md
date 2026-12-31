@@ -8,7 +8,7 @@ A mod for Cities: Skylines 1 that finds what is wrong in a city: missing assets,
 
 ## What is here
 
-This is the source code of version 1.1.2, the same that comes with the mod on the Workshop.
+This is the source code of version 1.1.3, the same that comes with the mod on the Workshop.
 
 | Folder | What it holds |
 | --- | --- |

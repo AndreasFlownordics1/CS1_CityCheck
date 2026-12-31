@@ -18,7 +18,7 @@ namespace CS1CityCheck
 
         /// <param name="most">Where the game says no.</param>
         /// <param name="size">How long the game's own list of them is.</param>
-        /// <param name="room">How long the list is now.</param>
+        /// <param name="room">How long the list is now, or 0 when another mod has taken it away and uses its own.</param>
         private Limits(int most, int size, Func<uint> room, Func<int> count) { _most = most; _size = size; _room = room; Count = count; }
 
         // This one has to come first, because the next is made from it.
@@ -36,7 +36,7 @@ namespace CS1CityCheck
             new Limits(524287, 524288, delegate { return CitizenManager.instance.m_units.m_size; }, delegate { return CitizenManager.instance.m_unitCount; }),
             new Limits(262143, 262144, delegate { return PathManager.instance.m_pathUnits.m_size; }, delegate { return PathManager.instance.m_pathUnitCount; }),
             new Limits(262139, 262144, delegate { return TreeManager.instance.m_trees.m_size; }, delegate { return TreeManager.instance.m_treeCount; }),
-            new Limits(65531, 65536, delegate { return Props.Room; }, delegate { return PropManager.instance.m_propCount; }),
+            new Limits(65531, 65536, delegate { return PropManager.instance.m_props == null ? 0 : PropManager.instance.m_props.m_size; }, delegate { return PropManager.instance.m_propCount; }),
             new Limits(251, 256, delegate { return TransportManager.instance.m_lines.m_size; }, delegate { return TransportManager.instance.m_lineCount; }),
             new Limits(127, 128, delegate { return DistrictManager.instance.m_districts.m_size; }, delegate { return DistrictManager.instance.m_districtCount; }),
             new Limits(127, 128, delegate { return DistrictManager.instance.m_parks.m_size; }, delegate { return DistrictManager.instance.m_parkCount; })
@@ -52,19 +52,16 @@ namespace CS1CityCheck
             return all.ToArray();
         }
 
-        /// <summary>Some mods make the game's lists longer, and then there is room for that many more.</summary>
-        public virtual int Most { get { return _most + Math.Max(0, Size - _size); } }
-
-        /// <summary>A mod can take one of the game's lists away and use its own. Then this counts with the game's, and the window still opens.</summary>
-        private int Size { get { try { return (int)_room(); } catch (Exception) { return _size; } } }
+        /// <summary>Some mods make the game's lists longer, and then there is room for that many more. 0 when nobody knows how much there is.</summary>
+        public virtual int Most { get { int now = (int)_room(); return now == 0 ? 0 : _most + Math.Max(0, now - _size); } }
 
         /// <summary>From 0 to 1.</summary>
-        public float Share { get { return Math.Max(0f, Math.Min(1f, Count() / (float)Math.Max(1, Most))); } }
+        public float Share { get { int most = Most; return most == 0 ? 0f : Math.Max(0f, Math.Min(1f, Count() / (float)most)); } }
 
         public virtual bool IsClose { get { return Share >= Close; } }
 
         /// <summary>Like "1,234 of 32,256".</summary>
-        public virtual string Tell(int count) { return string.Format(Text.LimitOf, Text.Large(count), Text.Large(Most)); }
+        public virtual string Tell(int count) { int most = Most; return most == 0 ? Text.Large(count) : string.Format(Text.LimitOf, Text.Large(count), Text.Large(most)); }
 
         /// <summary>The memory, in tenths of a gigabyte. Windows makes more of it when most is used, so only what is left tells when it is close.</summary>
         private class OfComputer : Limits

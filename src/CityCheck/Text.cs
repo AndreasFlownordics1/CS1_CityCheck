@@ -206,6 +206,7 @@ namespace CS1CityCheck
         };
         public const string LimitOf = "{0} of {1}";
         public const string LimitOfMemory = "{0} of {1} GB";
+        public const string LimitElsewhere = "Another mod, like Extended Managers Library, keeps the props. Here you only see how many there are.";
         public const string LimitsPageHelp = "The game has room for this much and no more. Point at a line to see what it means.";
         public const string LimitsCloseHelp = "The city is close to the limit for {0}.";
 

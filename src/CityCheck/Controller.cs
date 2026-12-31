@@ -33,8 +33,9 @@ namespace CS1CityCheck
         public Findings Findings { get; private set; }
         public Repairs Repairs { get; private set; }
 
-        /// <summary>The parts that have stopped after an error, with the newest last.</summary>
-        private readonly List<int> _broken = new List<int>();
+        /// <summary>The parts that have stopped after an error, and the one to tell about, or -1.</summary>
+        private readonly bool[] _broken = new bool[Text.Parts.Length];
+        private int _told = -1;
         private readonly Marks _marks = new Marks();
         private OldMods _old = new OldMods();
         private Panel _panel;
@@ -94,7 +95,8 @@ namespace CS1CityCheck
                 _warn = Settings.WarnMissing;
                 if (!_warn) Tell(Text.NewsMissing);
             }
-            Mod.Log("Version " + typeof(Mod).Assembly.GetName().Version + " is ready in " + Mathf.RoundToInt((Time.realtimeSinceStartup - since) * 1000f) + " ms. " + MissingAssets.Found.Count + " assets are missing. " + (OldProblem ?? "None of the mods it replaces are on."));
+            Mod.Log("Version " + typeof(Mod).Assembly.GetName().Version + " is ready in " + Mathf.RoundToInt((Time.realtimeSinceStartup - since) * 1000f) + " ms. " + MissingAssets.Found.Count + " assets are missing. " + (OldProblem ?? "None of the mods it replaces are on.")
+                + (PropManager.instance.m_props == null ? " Another mod keeps the props, so missing ones can't be found." : ""));
         }
 
         private bool WantsCopy() { return Settings.CopyFirst; }
@@ -104,7 +106,7 @@ namespace CS1CityCheck
             _closed = true;
             _scan = null;
             if (_unsaved) Save();
-            for (int part = 0; part < Text.Parts.Length; part++) if (!_broken.Contains(part)) GiveBack(part);
+            for (int part = 0; part < _broken.Length; part++) if (!_broken[part]) GiveBack(part);
         }
 
         // Every frame
@@ -316,7 +318,7 @@ namespace CS1CityCheck
         }
 
         /// <summary>The newest part that has stopped after an error, or null.</summary>
-        public string Stopped { get { return _broken.Count == 0 ? null : Told(_broken[_broken.Count - 1]); } }
+        public string Stopped { get { return _told < 0 ? null : Told(_told); } }
 
         private static string Told(int part) { return string.Format(Text.Broken, Text.Parts[part]); }
 
@@ -330,7 +332,7 @@ namespace CS1CityCheck
         }
 
         /// <summary>For the button at the top, or null when there is none.</summary>
-        public string News { get { return _broken.Contains(Window) ? Told(Window) : _news; } }
+        public string News { get { return _broken[Window] ? Told(Window) : _news; } }
 
         private void Tell(string news)
         {
@@ -493,7 +495,7 @@ namespace CS1CityCheck
             if (at != Vector3.zero) TryAgain(Marking, delegate { Flight.To(p.Id, at, p.Size); });
         }
 
-        private bool CanChange { get { return !IsChecking && !Repairs.Busy && !_broken.Contains(Fixing); } }
+        private bool CanChange { get { return !IsChecking && !Repairs.Busy && !_broken[Fixing]; } }
 
         /// <summary>True when there is a button for it.</summary>
         public bool CanAct(Place p) { return CanChange && View.Open != null && (p.Fixed ? p.Back != null : CanFix(View.Open.Value, p)); }
@@ -647,11 +649,12 @@ namespace CS1CityCheck
         /// <summary>An error would come back in every frame, so the first one turns the part off.</summary>
         private void Try(int part, Action what)
         {
-            if (_broken.Contains(part)) return;
+            if (_broken[part]) return;
             try { what(); }
             catch (Exception e)
             {
-                _broken.Add(part);
+                _broken[part] = true;
+                _told = part;
                 Debug.LogError("[CS1_CityCheck] " + Text.Parts[part] + " stopped. " + e);
                 GiveBack(part);
                 ShowBroken(part);
@@ -664,7 +667,12 @@ namespace CS1CityCheck
         /// <summary>For what the player clicks on. A click that does nothing at all is worse than the same error once more.</summary>
         private void TryAgain(int part, Action what)
         {
-            if (_broken.Remove(part)) ShowBroken(part);
+            if (_broken[part])
+            {
+                _broken[part] = false;
+                _told = Array.LastIndexOf(_broken, true);
+                ShowBroken(part);
+            }
             Try(part, what);
         }
 

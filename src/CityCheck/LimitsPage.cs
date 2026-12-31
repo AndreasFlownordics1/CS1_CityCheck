@@ -26,7 +26,7 @@ namespace CS1CityCheck
                 _bars[i] = Kit.Shape(line, UiKit.Bar, UiKit.Soft, BarLeft, (LineHigh - BarHigh) / 2, 1, BarHigh);
                 _numbers[i] = Kit.Label(line, "", 12.5f, false, UiKit.Soft, BarLeft + BarWide, 0, Panel.Inner - BarLeft - BarWide, LineHigh, UIHorizontalAlignment.Right);
                 _shown[i] = -1;
-                Window.Explain(line, delegate { return string.Format(Text.LimitHelp[mine], Text.Number(Memory.Look().Game, 1)); });
+                Window.Explain(line, delegate { return Limits.All[mine].Most == 0 ? Text.LimitElsewhere : string.Format(Text.LimitHelp[mine], Text.Number(Memory.Look().Game, 1)); });
             }
         }
 

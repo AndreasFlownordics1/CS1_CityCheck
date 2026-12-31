@@ -19,6 +19,8 @@ namespace CS1CityCheck
         private Ray _ray;
         private float _length;
         private bool _aims, _nodes;
+        /// <summary>False when another mod keeps the props in a list of its own, where a number does not lead to one.</summary>
+        private bool _hasProps;
         private InstanceID _over, _named;
         private string _name;
 
@@ -27,6 +29,7 @@ namespace CS1CityCheck
             base.Awake();
             // Unity turns a new tool on at once, and that would put away the one the player is using.
             enabled = false;
+            _hasProps = PropManager.instance.m_props != null;
         }
 
         protected override void OnDisable()
@@ -77,7 +80,7 @@ namespace CS1CityCheck
         }
 
         /// <param name="nodes">True finds only nodes: the one that is hit, or else the nearest one of the road.</param>
-        private static InstanceID Find(Ray ray, float length, bool nodes)
+        private InstanceID Find(Ray ray, float length, bool nodes)
         {
             InfoManager.InfoMode mode = InfoManager.instance.CurrentMode;
             bool under = mode == InfoManager.InfoMode.Transport || mode == InfoManager.InfoMode.Traffic || mode == InfoManager.InfoMode.EscapeRoutes || mode == InfoManager.InfoMode.Tours || mode == InfoManager.InfoMode.Underground;
@@ -90,7 +93,7 @@ namespace CS1CityCheck
             else
             {
                 input.m_ignoreBuildingFlags = Building.Flags.None;
-                if (Props.InGame) input.m_ignorePropFlags = PropInstance.Flags.None;
+                if (_hasProps) input.m_ignorePropFlags = PropInstance.Flags.None;
                 input.m_ignoreTreeFlags = TreeInstance.Flags.None;
                 input.m_ignoreVehicleFlags = under ? 0 : Vehicle.Flags.Underground;
                 input.m_ignoreParkedVehicleFlags = VehicleParked.Flags.Parking;
