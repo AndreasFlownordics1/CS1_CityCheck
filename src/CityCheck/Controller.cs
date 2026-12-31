@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using ColossalFramework.IO;
+using ColossalFramework.UI;
 using UnityEngine;
 
 namespace CS1CityCheck
 {
     /// <summary>
     /// Owns everything the mod does in one loaded city, and is the only one that starts anything. A part that fails gives the game its own back
-    /// and stays off, and the others go on.
+    /// and stays off until the player asks for it again, and the others go on.
     /// </summary>
     public class Controller : MonoBehaviour
     {
@@ -24,13 +25,16 @@ namespace CS1CityCheck
         public static string FilePath { get { return Path.Combine(DataLocation.localApplicationData, "CS1_CityCheck.xml"); } }
         /// <summary>Shows the player where a file is.</summary>
         public static Action<string> ShowFile = ColossalFramework.Utils.OpenInFileBrowser;
+        /// <summary>Tells the player something in the game's own box, for when there is no window to tell it in.</summary>
+        public static Action<string> Warn = delegate(string message) { UIView.library.ShowModal<ExceptionPanel>("ExceptionPanel").SetMessage(Text.Title, message, false); };
 
         public readonly View View = new View();
         public Settings Settings { get; private set; }
         public Findings Findings { get; private set; }
         public Repairs Repairs { get; private set; }
 
-        private readonly bool[] _broken = new bool[Text.Parts.Length];
+        /// <summary>The parts that have stopped after an error, with the newest last.</summary>
+        private readonly List<int> _broken = new List<int>();
         private readonly Marks _marks = new Marks();
         private OldMods _old = new OldMods();
         private Panel _panel;
@@ -73,7 +77,7 @@ namespace CS1CityCheck
             Settings = Settings.Load(FilePath, Mod.Log);
             Findings = new Findings();
             Repairs = new Repairs(WantsCopy);
-            Try(Checking, delegate { _old = OldMods.Find(); });
+            _old = OldMods.Find();
             Try(Marking, Overlay.Make);
             Try(Button, delegate { _button = new OpenButton(this); });
             _tickCheck = TickCheck;
@@ -90,7 +94,7 @@ namespace CS1CityCheck
                 _warn = Settings.WarnMissing;
                 if (!_warn) Tell(Text.NewsMissing);
             }
-            Mod.Log("Ready in " + Mathf.RoundToInt((Time.realtimeSinceStartup - since) * 1000f) + " ms. " + MissingAssets.Found.Count + " assets are missing. " + (OldProblem ?? "None of the mods it replaces are on."));
+            Mod.Log("Version " + typeof(Mod).Assembly.GetName().Version + " is ready in " + Mathf.RoundToInt((Time.realtimeSinceStartup - since) * 1000f) + " ms. " + MissingAssets.Found.Count + " assets are missing. " + (OldProblem ?? "None of the mods it replaces are on."));
         }
 
         private bool WantsCopy() { return Settings.CopyFirst; }
@@ -100,7 +104,7 @@ namespace CS1CityCheck
             _closed = true;
             _scan = null;
             if (_unsaved) Save();
-            for (int part = 0; part < _broken.Length; part++) if (!_broken[part]) GiveBack(part);
+            for (int part = 0; part < Text.Parts.Length; part++) if (!_broken.Contains(part)) GiveBack(part);
         }
 
         // Every frame
@@ -238,7 +242,7 @@ namespace CS1CityCheck
                 View.Open = null;
                 View.Chosen = null;
             }
-            Try(Window, delegate
+            TryAgain(Window, delegate
             {
                 if (_panel == null) _panel = new Panel(this);
                 _panel.Show(true);
@@ -308,12 +312,13 @@ namespace CS1CityCheck
         /// <summary>What the player should know all the time, or null when all is well.</summary>
         public string Problem
         {
-            get
-            {
-                for (int i = 0; i < _broken.Length; i++) if (_broken[i]) return string.Format(Text.Broken, Text.Parts[i]);
-                return _short ? string.Format(Text.MemoryShort, Text.Number(Memory.Look().Left, 1)) : OldProblem;
-            }
+            get { return Stopped ?? (_short ? string.Format(Text.MemoryShort, Text.Number(Memory.Look().Left, 1)) : OldProblem); }
         }
+
+        /// <summary>The newest part that has stopped after an error, or null.</summary>
+        public string Stopped { get { return _broken.Count == 0 ? null : Told(_broken[_broken.Count - 1]); } }
+
+        private static string Told(int part) { return string.Format(Text.Broken, Text.Parts[part]); }
 
         private string OldProblem
         {
@@ -325,7 +330,7 @@ namespace CS1CityCheck
         }
 
         /// <summary>For the button at the top, or null when there is none.</summary>
-        public string News { get { return _broken[Window] ? Problem : _news; } }
+        public string News { get { return _broken.Contains(Window) ? Told(Window) : _news; } }
 
         private void Tell(string news)
         {
@@ -375,7 +380,12 @@ namespace CS1CityCheck
             if (IsChecking || Repairs.Busy) return;
             Quiet();
             _decided = _runs = false;
-            Try(Checking, delegate { _scan = new Scan(Settings); });
+            TryAgain(Checking, delegate
+            {
+                _scan = new Scan(Settings);
+                // Without this nobody could tell from a log whether a click came this far.
+                Mod.Log("The check begins.");
+            });
             Show();
         }
 
@@ -385,6 +395,7 @@ namespace CS1CityCheck
             if (s == null) return;
             s.Stop();
             End();
+            Mod.Log("The check was cancelled.");
             Show();
         }
 
@@ -479,10 +490,10 @@ namespace CS1CityCheck
         {
             if (Findings.IsGone(p) && !p.HasSpot) return;
             Vector3 at = Where(p);
-            if (at != Vector3.zero) Try(Marking, delegate { Flight.To(p.Id, at, p.Size); });
+            if (at != Vector3.zero) TryAgain(Marking, delegate { Flight.To(p.Id, at, p.Size); });
         }
 
-        private bool CanChange { get { return !IsChecking && !Repairs.Busy && !_broken[Fixing]; } }
+        private bool CanChange { get { return !IsChecking && !Repairs.Busy && !_broken.Contains(Fixing); } }
 
         /// <summary>True when there is a button for it.</summary>
         public bool CanAct(Place p) { return CanChange && View.Open != null && (p.Fixed ? p.Back != null : CanFix(View.Open.Value, p)); }
@@ -546,7 +557,7 @@ namespace CS1CityCheck
 
         public void StartPointing()
         {
-            Try(Inspecting, delegate
+            TryAgain(Inspecting, delegate
             {
                 if (_pointer == null) _pointer = new Pointer(delegate(InstanceID id) { Inspect(id, false); }, StopPointing, delegate(Action what) { Try(Inspecting, what); });
                 _pointer.Open();
@@ -636,16 +647,32 @@ namespace CS1CityCheck
         /// <summary>An error would come back in every frame, so the first one turns the part off.</summary>
         private void Try(int part, Action what)
         {
-            if (_broken[part]) return;
+            if (_broken.Contains(part)) return;
             try { what(); }
             catch (Exception e)
             {
-                _broken[part] = true;
+                _broken.Add(part);
                 Debug.LogError("[CS1_CityCheck] " + Text.Parts[part] + " stopped. " + e);
                 GiveBack(part);
-                if (part == Window) { if (_button != null) Try(Button, _button.Refresh); }
-                else Refresh();
+                ShowBroken(part);
+                if (part != Window) return;
+                try { Warn(Text.WindowStopped); }
+                catch (Exception x) { Debug.LogError("[CS1_CityCheck] " + x); }
             }
+        }
+
+        /// <summary>For what the player clicks on. A click that does nothing at all is worse than the same error once more.</summary>
+        private void TryAgain(int part, Action what)
+        {
+            if (_broken.Remove(part)) ShowBroken(part);
+            Try(part, what);
+        }
+
+        /// <summary>The window tells about the other parts, and the button about the window.</summary>
+        private void ShowBroken(int part)
+        {
+            if (part != Window) Refresh();
+            else if (_button != null) Try(Button, _button.Refresh);
         }
 
         private void GiveBack(int part)

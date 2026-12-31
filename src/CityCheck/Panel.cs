@@ -52,7 +52,7 @@ namespace CS1CityCheck
         private UIButton _main, _other;
         private Main _now;
         private Func<string> _pointed;
-        private string _message;
+        private string _message, _stopped;
         private bool _fresh;
 
         public Panel(Controller controller)
@@ -60,6 +60,13 @@ namespace CS1CityCheck
             _controller = controller;
             _kit = new UiKit(1f);
             _root = _kit.Root<UIPanel>(RootName, Width, Height);
+            // Half a window is of no use, and nobody would know of it and take it away.
+            try { Build(); }
+            catch (Exception) { Destroy(); throw; }
+        }
+
+        private void Build()
+        {
             _root.isVisible = false;
             _root.canFocus = true;
             _root.eventMouseWheel += delegate(UIComponent c, UIMouseEventParameter e) { e.Use(); };
@@ -71,10 +78,10 @@ namespace CS1CityCheck
             BuildHeader();
             BuildTabs();
             BuildFooter();
-            _pages[View.Check] = new CheckPage(this, controller, _kit, MakePage());
-            _pages[View.Inspect] = new InspectPage(this, controller, _kit, MakePage());
-            _pages[View.Limits] = new LimitsPage(this, controller, _kit, MakePage());
-            _pages[View.Settings] = new SettingsPage(this, controller, _kit, MakePage());
+            _pages[View.Check] = new CheckPage(this, _controller, _kit, MakePage());
+            _pages[View.Inspect] = new InspectPage(this, _controller, _kit, MakePage());
+            _pages[View.Limits] = new LimitsPage(this, _controller, _kit, MakePage());
+            _pages[View.Settings] = new SettingsPage(this, _controller, _kit, MakePage());
             Refresh();
         }
 
@@ -204,8 +211,10 @@ namespace CS1CityCheck
         /// <summary>Something new to tell is shown until the mouse points at something else. A question stays until it is answered.</summary>
         public void ShowHelp()
         {
-            string message = _controller.Message, problem = _controller.Problem;
+            string message = _controller.Message, problem = _controller.Problem, stopped = _controller.Stopped;
             if (message != _message) { _message = message; _fresh = message != null; }
+            // Most often it is the button under the mouse that has just failed.
+            if (stopped != _stopped) { _stopped = stopped; _fresh |= stopped != null; }
             string pointed = _pointed == null || _fresh || _controller.Repairs.Now == Repairs.Step.Asking ? null : _pointed();
             _help.text = _kit.FitBox(pointed ?? message ?? problem ?? _pages[_controller.View.Page].Help, HelpSize, Inner, HelpHigh);
             _help.textColor = pointed != null ? UiKit.Soft : message != null ? (_controller.IsTrouble ? UiKit.Accent : UiKit.Light) : problem != null ? UiKit.Accent : UiKit.Soft;

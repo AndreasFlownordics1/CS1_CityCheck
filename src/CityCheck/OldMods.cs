@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using ColossalFramework.Plugins;
@@ -12,11 +13,16 @@ namespace CS1CityCheck
         public static OldMods Find()
         {
             OldMods found = new OldMods();
-            foreach (PluginManager.PluginInfo p in PluginManager.instance.GetPluginsInfo())
+            try
             {
-                if (!p.isEnabled) continue;
-                foreach (Assembly a in p.GetAssemblies()) found.Notice(a.GetName().Name);
+                foreach (PluginManager.PluginInfo p in PluginManager.instance.GetPluginsInfo())
+                {
+                    if (!p.isEnabled) continue;
+                    foreach (Assembly a in p.GetAssemblies()) found.Notice(a.GetName().Name);
+                }
             }
+            // This is only for a piece of advice, so nothing else should stop because of it.
+            catch (Exception e) { Mod.Log("Not all mods could be looked at. " + e); }
             return found;
         }
 

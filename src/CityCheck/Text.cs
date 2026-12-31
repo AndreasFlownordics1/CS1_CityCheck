@@ -10,11 +10,13 @@ namespace CS1CityCheck
         public const string Description = "Finds what is wrong in a city, shows it on the map and puts it right when you say so. Also tells you all about a road, a node or a building, and how close the city is to the game's limits. Keeps the game open with thousands of assets. Opens with Ctrl+Shift+C.";
 
         // The window
-        public static readonly string[] Pages = { "Check", "Inspect", "Limits", "Settings" };
+        // None of them is called Check. It would look like the button that starts one, and a click on the page that is open does nothing.
+        public static readonly string[] Pages = { "Overview", "Inspect", "Limits", "Settings" };
         public const string OpenTip = "Finds what is wrong in the city ({0})";
         public const string OpenTipNoKey = "Finds what is wrong in the city";
         public const string CloseHelp = "Closes the window. Esc does the same.";
         public const string Broken = "{0} has stopped after an error. The rest still works. The log of the game tells why.";
+        public const string WindowStopped = "The window has stopped after an error. Try to open it again. If that does not help, the log of the game tells why, in the lines that begin with [CS1_CityCheck].";
         public static readonly string[] Parts = { "The check", "Putting things right", "The marks on the map", "Inspecting", "The window", "The button" };
         public const string OldMod = "{0} is on too. This mod does the same, so you only need one of them.";
         public const string OldMods = "{0} are on too. You only need this one.";
@@ -211,7 +213,7 @@ namespace CS1CityCheck
         public const string Traffic = "Watch the traffic";
         public const string TrafficHelp = "Lets the city run for about 15 seconds in each check, to find trips that fail and who is stuck.";
         public const string Marks = "Marks on the map";
-        public const string MarksHelp = "Puts a ring around all that was found while the page with the check is open. The one you choose always has one.";
+        public const string MarksHelp = "Puts a ring around all that was found while the page Overview is open. The one you choose always has one.";
         public const string CopyFirst = "Save a copy first";
         public const string CopyFirstHelp = "Saves the city under another name before the first change. The file you play on stays as it is.";
         public const string WarnMissing = "Important warnings";

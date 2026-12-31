@@ -91,7 +91,7 @@ namespace CS1CityCheck
             for (int i = 1; i < lines.Length; i++)
                 if (lines[i].m_flags != TransportLine.Flags.None && (object)lines[i].Info == null) Add<TransportInfo>(all, of, lines[i].m_infoIndex, Vector3.zero, Text.OneLine, Text.ManyLines);
             of.Clear();
-            PropInstance[] props = PropManager.instance.m_props.m_buffer;
+            PropInstance[] props = Props.All;
             for (int i = 1; i < props.Length; i++)
                 if (props[i].m_flags != 0 && (object)props[i].Info == null) Add<PropInfo>(all, of, props[i].m_infoIndex, props[i].Position, Text.OneProp, Text.ManyProps);
             of.Clear();

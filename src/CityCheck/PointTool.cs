@@ -90,7 +90,7 @@ namespace CS1CityCheck
             else
             {
                 input.m_ignoreBuildingFlags = Building.Flags.None;
-                input.m_ignorePropFlags = PropInstance.Flags.None;
+                if (Props.InGame) input.m_ignorePropFlags = PropInstance.Flags.None;
                 input.m_ignoreTreeFlags = TreeInstance.Flags.None;
                 input.m_ignoreVehicleFlags = under ? 0 : Vehicle.Flags.Underground;
                 input.m_ignoreParkedVehicleFlags = VehicleParked.Flags.Parking;

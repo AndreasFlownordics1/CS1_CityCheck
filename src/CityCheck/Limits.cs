@@ -36,7 +36,7 @@ namespace CS1CityCheck
             new Limits(524287, 524288, delegate { return CitizenManager.instance.m_units.m_size; }, delegate { return CitizenManager.instance.m_unitCount; }),
             new Limits(262143, 262144, delegate { return PathManager.instance.m_pathUnits.m_size; }, delegate { return PathManager.instance.m_pathUnitCount; }),
             new Limits(262139, 262144, delegate { return TreeManager.instance.m_trees.m_size; }, delegate { return TreeManager.instance.m_treeCount; }),
-            new Limits(65531, 65536, delegate { return PropManager.instance.m_props.m_size; }, delegate { return PropManager.instance.m_propCount; }),
+            new Limits(65531, 65536, delegate { return Props.Room; }, delegate { return PropManager.instance.m_propCount; }),
             new Limits(251, 256, delegate { return TransportManager.instance.m_lines.m_size; }, delegate { return TransportManager.instance.m_lineCount; }),
             new Limits(127, 128, delegate { return DistrictManager.instance.m_districts.m_size; }, delegate { return DistrictManager.instance.m_districtCount; }),
             new Limits(127, 128, delegate { return DistrictManager.instance.m_parks.m_size; }, delegate { return DistrictManager.instance.m_parkCount; })
@@ -53,7 +53,10 @@ namespace CS1CityCheck
         }
 
         /// <summary>Some mods make the game's lists longer, and then there is room for that many more.</summary>
-        public virtual int Most { get { return _most + Math.Max(0, (int)_room() - _size); } }
+        public virtual int Most { get { return _most + Math.Max(0, Size - _size); } }
+
+        /// <summary>A mod can take one of the game's lists away and use its own. Then this counts with the game's, and the window still opens.</summary>
+        private int Size { get { try { return (int)_room(); } catch (Exception) { return _size; } } }
 
         /// <summary>From 0 to 1.</summary>
         public float Share { get { return Math.Max(0f, Math.Min(1f, Count() / (float)Math.Max(1, Most))); } }

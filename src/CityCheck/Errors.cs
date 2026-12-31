@@ -172,18 +172,23 @@ namespace CS1CityCheck
         private static Dictionary<string, string> FindOwners()
         {
             Dictionary<string, string> all = new Dictionary<string, string>();
-            foreach (PluginManager.PluginInfo p in PluginManager.instance.GetPluginsInfo())
+            try
             {
-                if (!p.isEnabled) continue;
-                string name = NameOf(p);
-                foreach (Assembly a in p.GetAssemblies())
+                foreach (PluginManager.PluginInfo p in PluginManager.instance.GetPluginsInfo())
                 {
-                    Type[] types;
-                    try { types = a.GetTypes(); }
-                    catch (ReflectionTypeLoadException e) { types = e.Types; }
-                    foreach (Type t in types) if (t != null && t.FullName != null) all[t.FullName.Replace('+', '.')] = name;
+                    if (!p.isEnabled) continue;
+                    string name = NameOf(p);
+                    foreach (Assembly a in p.GetAssemblies())
+                    {
+                        Type[] types;
+                        try { types = a.GetTypes(); }
+                        catch (ReflectionTypeLoadException e) { types = e.Types; }
+                        foreach (Type t in types) if (t != null && t.FullName != null) all[t.FullName.Replace('+', '.')] = name;
+                    }
                 }
             }
+            // An error without the name of its mod is still worth telling about.
+            catch (Exception e) { Mod.Log("Not all mods could be looked at. " + e); }
             return all;
         }
 

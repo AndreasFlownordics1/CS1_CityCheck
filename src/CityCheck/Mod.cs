@@ -3,7 +3,7 @@ using ICities;
 using UnityEngine;
 
 [assembly: AssemblyTitle("CS1_CityCheck")]
-[assembly: AssemblyVersion("1.1.1." + CS1CityCheck.Mod.Copy)]
+[assembly: AssemblyVersion("1.1.2." + CS1CityCheck.Mod.Copy)]
 
 namespace CS1CityCheck
 {
