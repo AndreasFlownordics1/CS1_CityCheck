@@ -1,0 +1,48 @@
+[h1]Find what is wrong in the city, and put it right when you say so[/h1]
+
+One click looks through the whole city and lists every place where something is wrong. Click a place to fly to it. A ring on the map shows what was found. Point at a road, a building or a car to read what the game knows about it. The mod also keeps the game open when it has thousands of assets.
+
+[h1]Do you come from the old mods?[/h1]
+Turn off Broken Nodes Detector, Network Detective and PO AidBox. Turn this one on, and load your city from the main menu. They can run together, but you only need one. The window tells you when one of them is on too. Ctrl + 0 and Ctrl + D, the keys of the old mods, are among the choices for the shortcuts.
+
+[h1]How to begin[/h1]
+[list]
+[*]Press Ctrl + Shift + C, or the City Check button at the top of the screen.
+[*]Click Check the city at the bottom of the window. The last part of the check watches the traffic, so it takes about 15 seconds. The city runs meanwhile, and you can play on.
+[*]Click a line to see what it is about. A ring on the map shows the place.
+[*]Ctrl + Shift + I opens Inspect and lets you point at the map. Hold Ctrl for the nodes of roads.
+[*]Esc, or a right click on the map, stops pointing. The next Esc closes the window.
+[/list]
+The bottom of the window says what the mouse points at.
+
+[h1]What you can do[/h1]
+[list]
+[*]Find missing assets, errors in the log, restless nodes, damaged roads, cut off buildings, gaps between roads, missing connections, transport lines, trips that fail, stuck people and cars, very short roads, double roads and loose nodes.
+[*]See missing assets and errors without a check. If the game left something out when it opened the city, the window opens by itself, before you save over the old file.
+[*]Put a thing right from the list, or from Inspect. The mod asks first when it is about more than one, or when it can't be undone. Before the first change it saves a copy of the city.
+[*]Point at a road, a building, a car, a person or a tree and read what the game knows about it. Write the number of a node, a road, a lane or a building. Lines with an arrow lead on to the next thing.
+[*]See how much of each thing the city has, and how much the game has room for. From 90 % the line is marked. The last line is the memory of the computer.
+[*]Turn each kind of problem off by itself. The traffic, the rings, the copy, the warning and the button at the top can be turned off too.
+[*]Only for the original Procedural Objects by Simon Ryr: if it fails when the game starts, Options > CS1_CityCheck has a button that puts its settings aside. The files get another name, so nothing is lost. CS1_ProceduralObjects has settings of its own and does not need this.
+[/list]
+
+[h1]Good to know[/h1]
+[list]
+[*]It needs no other mod, and no Harmony.
+[*]Prop Anarchy needs Extended Managers Library, which keeps the props in a list of its own. With it, the mod shows how many props the city has, but it can't find missing props or point at them. Everything else works.
+[*]A check changes nothing. The mod removes nothing before you have seen it and clicked. Short roads, double roads, loose nodes, stops and held nodes can be put back until you check again.
+[*]The mod keeps nothing of its own in a city, so it opens the same with and without the mod. One change stays when you save: a path that is held still has a mark in the game's own data.
+[*]The mod has to be on before the city opens if you want it to keep the game open with thousands of assets. It does not help when the computer runs out of memory.
+[*]When less than 2 GB of memory is left, the window opens by itself and tells you to save the city. The line is not there on Mac and Linux.
+[*]You can change the keys in Options > CS1_CityCheck.
+[*]Broken Nodes Detector removes loose nodes as soon as it finds them. Here they wait in a list. Network Detective can turn a road around, which the game does itself with its upgrade tool. Here you can ask the game to work out one road again, or redraw all roads without changing them.
+[/list]
+
+[h1]If something goes wrong[/h1]
+Write what you did and what happened. The game's log, output_log.txt in the folder Cities_Data, has lines with [CS1_CityCheck] in them. Copy only those, and the lines right below them that begin with "at". Other lines can have codes for your login in them. The report, CS1_CityCheck_Report.txt next to the settings, has what the last check found.
+If you want help, or you have an idea, write on [url=https://discord.gg/kJfGfsczhc]Discord[/url].
+
+[h1]Thanks[/h1]
+The ideas come from [url=https://steamcommunity.com/sharedfiles/filedetails/?id=1777173984]Broken Nodes Detector[/url] by krzychu124, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2152013104]Network Detective[/url] by kian.zarrin and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3127620907]PO AidBox[/url] by Nyoko. The code and the windows here are new.
+
+Source Code: https://github.com/AndreasFlownordics1/CS1_CityCheck
